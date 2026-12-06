@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GARIRIKU APPS</title>
+<meta name="description" content="gaririku が作ったWebアプリのまとめ。ゲームとツール。">
+<style>
+  :root{
+    --bg:#070708; --panel:#121214; --panel2:#17171a; --line:#26262b;
+    --text:#f2f2f0; --muted:#a7a7ad; --accent:#ffd9a0; --accent2:#9fd8c9;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;}
+  a{color:inherit}
+  #particles{position:fixed; inset:0; z-index:0; pointer-events:none}
+  .glow{position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(560px 380px at 50% 30%, rgba(255,217,160,.10), transparent 70%),
+      radial-gradient(700px 500px at 85% 90%, rgba(159,216,201,.06), transparent 70%);}
+  main{position:relative; z-index:1; min-height:100dvh; display:flex; flex-direction:column}
+
+  /* ---------- entrance ---------- */
+  #entrance{min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:24px; cursor:pointer}
+  #entrance .logo{font-size:clamp(38px,10vw,84px); font-weight:800; letter-spacing:.14em; line-height:1.15}
+  #entrance .logo span{color:var(--accent)}
+  #entrance .sub{margin-top:14px; color:var(--muted); font-size:15px; letter-spacing:.3em}
+  #entrance .enter{margin-top:54px; color:var(--muted); font-size:13px; letter-spacing:.35em;
+    animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){ #entrance .enter{animation:none} }
+
+  /* ---------- home ---------- */
+  #home{display:none; flex:1; flex-direction:column; padding:calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+  header{display:flex; justify-content:space-between; align-items:flex-start; gap:12px}
+  .brand{font-weight:800; letter-spacing:.12em; font-size:20px; line-height:1.3}
+  .brand small{display:block; color:var(--muted); font-weight:400; font-size:12px; letter-spacing:.28em; margin-top:4px}
+  .xlink{flex:none; display:inline-flex; align-items:center; gap:7px; text-decoration:none;
+    border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:8px 14px; font-size:13px}
+  .xlink:active{opacity:.7}
+  .cats{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; padding:32px 0}
+  .cat{appearance:none; border:0; background:none; color:var(--text); cursor:pointer; text-align:center; padding:10px 18px}
+  .cat .en{font-size:clamp(44px,13vw,88px); font-weight:800; letter-spacing:.16em; line-height:1.05;
+    text-shadow:0 0 26px rgba(255,217,160,.22)}
+  .cat .ja{display:block; margin-top:8px; color:var(--muted); font-size:14px; letter-spacing:.3em}
+  .cat:active .en{color:var(--accent)}
+  footer{color:var(--muted); font-size:12px; text-align:center; letter-spacing:.2em}
+
+  /* ---------- list view ---------- */
+  #list{display:none; flex:1; flex-direction:column; padding:calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+    max-width:880px; width:100%; margin:0 auto}
+  .listhead{display:flex; align-items:center; gap:14px}
+  .back{appearance:none; border:1px solid var(--line); background:var(--panel); color:var(--text);
+    border-radius:999px; padding:9px 16px; font-size:14px; cursor:pointer}
+  .back:active{opacity:.7}
+  .listhead h2{margin:0; font-size:30px; letter-spacing:.14em}
+  .listhead .sub2{color:var(--muted); font-size:13px; margin-top:4px; letter-spacing:.12em}
+  .cards{margin-top:22px; display:grid; grid-template-columns:1fr; gap:14px; overflow-y:auto; padding-bottom:8px}
+  @media (min-width:640px){ .cards{grid-template-columns:1fr 1fr} }
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line);
+    border-radius:22px; padding:20px; display:flex; gap:16px; align-items:flex-start}
+  .icon{flex:none; width:64px; height:64px; border-radius:18px; background:#1e1e22; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:32px}
+  .card h3{margin:2px 0 6px; font-size:19px}
+  .card p{margin:0; color:var(--muted); font-size:14px; line-height:1.65}
+  .why{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px}
+  .why .label{font-size:11px; letter-spacing:.24em; color:var(--accent)}
+  .why p{margin-top:5px; font-size:13px}
+  .open{margin-top:14px; display:inline-block; text-decoration:none; background:var(--text); color:#111;
+    font-weight:700; font-size:14px; border-radius:999px; padding:10px 20px}
+  .open:active{opacity:.75}
+  .empty{color:var(--muted); text-align:center; padding:40px 0; font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="glow"></div>
+<main>
+  <!-- entrance -->
+  <section id="entrance" role="button" aria-label="入る">
+    <div class="logo">GARIRIKU<br><span>APPS</span></div>
+    <div class="sub">ゲームとツール</div>
+    <div class="enter">TAP TO ENTER</div>
+  </section>
+
+  <!-- home -->
+  <section id="home">
+    <header>
+      <div class="brand">GARIRIKU APPS<small>ゲームとツール</small></div>
+      <a class="xlink" href="https://x.com/gaigaixk" target="_blank" rel="noopener">𝕏 @gaigaixk</a>
+    </header>
+    <div class="cats">
+      <button class="cat" data-cat="games"><span class="en">GAMES</span><span class="ja">あそぶ</span></button>
+      <button class="cat" data-cat="tools"><span class="en">TOOLS</span><span class="ja">つかう</span></button>
+    </div>
+    <footer>つくったアプリを、ここにまとめています</footer>
+  </section>
+
+  <!-- list -->
+  <section id="list">
+    <div class="listhead">
+      <button class="back" id="backBtn">← 戻る</button>
+      <div>
+        <h2 id="listTitle">GAMES</h2>
+        <div class="sub2" id="listSub"></div>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   アプリ一覧（ここにオブジェクトを足すだけでアプリを追加できます）
+   category: "games" | "tools"
+   ============================================================ */
+const APPS = [
+  {
+    category: "games",
+    icon: "🥚",
+    name: "ふわたま",
+    desc: "AIが生む、あなただけのふわふわの子を育てる3D育成ゲーム。",
+    why: "自分だけのキャラクターを育てる3D育成ゲームを作りたかったから。",
+    url: "https://fuwatama-rikuos-projects-b9eca4ba.vercel.app"
+  },
+  {
+    category: "tools",
+    icon: "📖",
+    name: "かいもの帖",
+    desc: "買ってよかったものを友達と共有するレビュー帳。",
+    why: "買ってよかったものを、友達と写真つきで共有したかったから。",
+    url: "https://kaimono-cho-rikuos-projects-b9eca4ba.vercel.app"
+  }
+];
+
+const CATEGORIES = {
+  games: { title: "GAMES", sub: "楽しい時間をあなたに。" },
+  tools: { title: "TOOLS", sub: "毎日に、ちょっと便利を。" }
+};
+
+const $ = (s) => document.querySelector(s);
+const entrance = $("#entrance"), home = $("#home"), list = $("#list");
+
+$("#entrance").addEventListener("click", () => {
+  entrance.style.display = "none";
+  home.style.display = "flex";
+});
+
+function openCategory(cat) {
+  const meta = CATEGORIES[cat];
+  $("#listTitle").textContent = meta.title;
+  $("#listSub").textContent = meta.sub;
+  const wrap = $("#cards");
+  wrap.innerHTML = "";
+  const items = APPS.filter(a => a.category === cat);
+  if (!items.length) {
+    wrap.innerHTML = '<div class="empty">まだアプリがありません。</div>';
+  }
+  for (const app of items) {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="icon">${app.icon}</div>
+      <div>
+        <h3></h3>
+        <p class="desc"></p>
+        <div class="why"><span class="label">WHY I MADE IT</span><p></p></div>
+        <a class="open" target="_blank" rel="noopener">ひらく</a>
+      </div>`;
+    card.querySelector("h3").textContent = app.name;
+    card.querySelector(".desc").textContent = app.desc;
+    card.querySelector(".why p").textContent = app.why;
+    card.querySelector(".open").href = app.url;
+    wrap.appendChild(card);
+  }
+  home.style.display = "none";
+  list.style.display = "flex";
+}
+document.querySelectorAll(".cat").forEach(b =>
+  b.addEventListener("click", () => openCategory(b.dataset.cat)));
+$("#backBtn").addEventListener("click", () => {
+  list.style.display = "none";
+  home.style.display = "flex";
+});
+
+/* 軽い粒子（軽量・デバイス性能に配慮） */
+(function(){
+  const cv = $("#particles"), ctx = cv.getContext("2d");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w, h, dots = [], raf = null;
+  function resize(){
+    w = cv.width = innerWidth; h = cv.height = innerHeight;
+    const n = Math.min(70, Math.floor(w * h / 26000));
+    dots = Array.from({length:n}, () => ({
+      x: Math.random()*w, y: Math.random()*h,
+      r: Math.random()*1.6 + .4,
+      s: Math.random()*.18 + .04,
+      o: Math.random()*.5 + .15
+    }));
+  }
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    for (const d of dots) {
+      d.y -= d.s; if (d.y < -4) { d.y = h + 4; d.x = Math.random()*w; }
+      ctx.globalAlpha = d.o;
+      ctx.fillStyle = "#ffe9c4";
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(tick);
+  }
+  resize();
+  addEventListener("resize", resize);
+  if (!reduced) tick();
+  document.addEventListener("visibilitychange", () => {
+    if (reduced) return;
+    if (document.hidden) { cancelAnimationFrame(raf); raf = null; }
+    else if (!raf) tick();
+  });
+})();
+</script>
+</body>
+</html>
